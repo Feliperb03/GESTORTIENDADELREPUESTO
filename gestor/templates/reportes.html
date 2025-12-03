@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard • Punto de Venta</title>
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+{% load static %}
+{% load group_tags %}
+
+<style>
+:root{
+  --sidebar-bg:#111827;
+  --sidebar-bg-hover:#0b1220;
+  --sidebar-text:#e5e7eb;
+  --sidebar-muted:#94a3b8;
+  --primary-100:#e6f0ff;
+}
+
+html,body{height:100%;}
+body{background:#f5f6fa;}
+
+/* LAYOUT */
+.layout{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:280px 1fr;
+  grid-template-rows:auto 1fr;
+  grid-template-areas:
+    "sidebar topbar"
+    "sidebar main";
+}
+
+/* SIDEBAR */
+.sidebar{grid-area:sidebar;background:var(--sidebar-bg);color:var(--sidebar-text);}
+.sidebar .brand{height:64px;padding:0 1rem;border-bottom:1px solid rgba(255,255,255,.06);}
+.sidebar .brand .btn{color:var(--sidebar-text)}
+.sidebar .profile{padding:1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,.06)}
+.avatar{
+  width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(145deg,#fbbf24,#ef4444);
+  display:grid;place-items:center;color:white;font-size:2rem;font-weight:700;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.sidebar a{color:var(--sidebar-text);text-decoration:none}
+.sidebar .nav-link{color:var(--sidebar-text);opacity:.9;border-radius:.75rem;padding:.6rem 0.85rem}
+.sidebar .nav-link:hover{background:var(--sidebar-bg-hover);opacity:1}
+.sidebar .nav-link .bi{margin-right:.5rem}
+.sidebar .nav .collapse .nav-link{padding-left:2.3rem;opacity:.85}
+.sidebar small{color:var(--sidebar-muted)}
+
+/* TOPBAR */
+.topbar{grid-area:topbar;background:#ffffff;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:10}
+.topbar .search-input{max-width:380px}
+
+/* MAIN */
+.main{
+  grid-area:main;
+  padding:1.25rem;
+}
+
+/* CARDS A LA DERECHA */
+.cards-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+.card-group {
+  width: 60%;
+}
+
+.card-img-top {
+  height: 100px;
+  width: 120px;
+  object-fit: cover;
+}
+
+
+
+
+/* EFECTO DE EXPANSIÓN EN HOVER */
+.card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+/* hover effect removed per user request */
+.card:hover {
+  transform: none;
+  box-shadow: none;
+  z-index: auto;
+}
+
+/* Remove hover highlighting on table rows (prevent background change on :hover) */
+.table tbody tr:hover { background: transparent !important; }
+
+/* RESPONSIVE */
+@media (max-width: 992px){
+  .layout{grid-template-columns:0 1fr}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:260px;transform:translateX(-100%);transition:transform .25s ease}
+  .sidebar.show{transform:none}
+  .card-group {width:100%;}
+  .cards-container {justify-content:center;}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar d-flex flex-column">
+    <div class="brand d-flex align-items-center justify-content-between">
+      <a class="d-flex align-items-center text-decoration-none" href="#">
+        <i class="bi bi-box-seam fs-4 me-2"></i>
+        <span class="fw-semibold">Gestor de Inventario</span>
+      </a>
+      <button class="btn btn-sm d-lg-none" id="closeSidebar" aria-label="Cerrar menú"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="profile text-center">
+      {% if user.is_authenticated %}
+        <div class="mx-auto avatar mb-2">{{ user.get_full_name|default:user.username|slice:":1"|upper }}</div>
+        <div class="fw-semibold">{{ user.get_full_name|default:user.username }}</div>
+        <small>{{ user.email }}</small>
+      {% else %}
+        <div class="mx-auto avatar mb-2">G</div>
+        <div class="fw-semibold">Invitado</div>
+        <small>No autenticado</small>
+      {% endif %}
+    </div>
+
+
+    <nav class="flex-grow-1 p-2">
+      <div class="px-2 text-uppercase small mb-2" style="color:var(--sidebar-muted)">Menú</div>
+      <a class="nav-link" href="{% url 'menu_principal' %}"><i class="bi bi-house-door me-2"></i>Menú Principal</a>
+      <a class="nav-link" href="{% url 'main' %}"><i class="bi bi-speedometer2 me-2"></i>Panel de Control</a>
+        <ul id="sidebarMenu" class="nav flex-column gap-1"> <!-- 👈 id para el acordeón -->
+        <li class="nav-item">
+            <a class="nav-link d-flex align-items-center" data-bs-toggle="collapse" href="#admMenu"
+            role="button" aria-expanded="false" aria-controls="admMenu">
+            <i class="bi bi-gear me-2"></i>
+            <span>Administración</span>
+            <i class="bi bi-chevron-down ms-auto chevron"></i>
+            </a>
+
+            <!-- Submenú -->
+            <div class="collapse" id="admMenu" data-bs-parent="#sidebarMenu">
+              {% if user.is_authenticated and user|has_group:'encargado_bodega' %}
+                <a class="nav-link" href="{% url 'registrarProducto' %}"><i class="bi bi-box me-2"></i>Productos</a>
+                <a class="nav-link" href="{% url 'kardex' %}"><i class="bi bi-clipboard-data me-2"></i>Kardex</a>
+              {% endif %}
+              {% if user.is_authenticated and user|has_group:'admin_seguridad' %}
+                <a class="nav-link" href="{% url 'historial' %}"><i class="bi bi-tags me-2"></i>Historial</a>
+                <a class="nav-link" href="{% url 'reportes' %}"><i class="bi bi-bar-chart-line me-2"></i>Reportes</a>
+              {% endif %}
+              {% if user.is_authenticated and user.is_superuser %}
+                <a class="nav-link" href="{% url 'proveedores' %}"><i class="bi bi-building me-2"></i>Proveedores</a>
+                {% if user.is_superuser %}
+                <a class="nav-link" href="{% url 'empleados' %}"><i class="bi bi-people me-2"></i>Empleados</a>
+                {% endif %}
+                {% if user.is_superuser %}
+                <a class="nav-link" href="{% url 'dashboard' %}"><i class="bi bi-clipboard2-data me-2"></i>Dashboard</a>
+                {% endif %}
+              {% endif %}
+            </div>
+        </li>
+        <!-- Puedes dejar otros ítems aquí -->
+         {% if user.is_authenticated %}
+           <form action="{% url 'logout' %}" method="post" style="display:inline; margin:0;">
+             {% csrf_token %}
+             <button type="submit" class="nav-link btn btn-link p-0" style="color:inherit; text-decoration:none;"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+           </form>
+         {% else %}
+           <a class="nav-link" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right me-2"></i>Login</a>
+         {% endif %}
+        
+        </ul>
+
+    </nav>
+  </aside>
+
+
+     <!-- ====== Personal (reemplazo de las cards) ====== -->
+<section class="container-fluid mt-3" id="reportes">
+  <!-- Encabezado: título, botón + y buscador -->
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h3 class="mb-0">Reportes</h3>
+
+
+  </div>
+
+
+  <!-- Formulario para generar reportes -->
+  <div class="card shadow-sm p-4 rounded-3">
+    <form method="post" action="{% url 'generar_reporte' %}">
+      {% csrf_token %}
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label">Tipo de reporte</label>
+          <select name="tipo" class="form-select" required>
+            <option value="">Seleccione...</option>
+            <option value="salidas" {% if selected_tipo == 'salidas' or selected_tipo == 'salida' %}selected{% endif %}>Salidas</option>
+            <option value="entradas" {% if selected_tipo == 'entradas' or selected_tipo == 'entrada' %}selected{% endif %}>Entradas</option>
+            <option value="todo" {% if selected_tipo == 'todo' %}selected{% endif %}>Todo (entradas y salidas)</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Fecha inicio</label>
+          <input type="date" name="fecha_inicio" class="form-control" required value="{{ fecha_inicio|default:'' }}">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Fecha fin</label>
+          <input type="date" name="fecha_fin" class="form-control" required value="{{ fecha_fin|default:'' }}">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Categoría (opcional)</label>
+          <select name="categoria" class="form-select">
+            <option value="">Todas</option>
+            {% if categories %}
+              {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if selected_categoria == cat.id %}selected{% endif %}>{{ cat.nombre }}</option>
+              {% endfor %}
+            {% endif %}
+          </select>
+        </div>
+
+        <div class="col-12 text-end mt-2">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-download me-2"></i> Generar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+    {% if report_rows %}
+    <div class="card shadow-sm p-3 rounded-3 mt-3">
+      <div class="d-flex gap-2 mb-3">
+        <button id="btnExportPdf" class="btn btn-outline-secondary btn-sm">Exportar PDF</button>
+      </div>
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h5 class="mb-0">Resultados de reporte</h5>
+        <small class="text-muted">{{ report_rows|length }} fila(s)</small>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle">
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Producto</th>
+              <th>Tipo</th>
+              <th>Quien lo entró</th>
+              <th>Precio venta</th>
+              <th>Precio compra</th>
+              <th>
+                {% if selected_tipo == 'entradas' or selected_tipo == 'entrada' %}
+                  Cantidad entrada
+                {% elif selected_tipo == 'salidas' or selected_tipo == 'salida' %}
+                  Cantidad salida
+                {% else %}
+                  Cantidad
+                {% endif %}
+              </th>
+              <th>Stock</th>
+              <th>Stock mínimo</th>
+              <th>Fecha y hora</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in report_rows %}
+              <tr>
+                <td>{{ r.categoria }}</td>
+                <td>{{ r.producto }}</td>
+                <td>{% if r.movimiento %}{{ r.movimiento }}{% endif %}</td>
+                <td>{{ r.quien }}</td>
+                <td>{% if r.precio_venta_fmt %}{{ r.precio_venta_fmt }}{% endif %}</td>
+                <td>{% if r.precio_compra_fmt %}{{ r.precio_compra_fmt }}{% endif %}</td>
+                <td>{{ r.cantidad }}</td>
+                <td>{{ r.stock }}</td>
+                <td>{{ r.stock_minimo }}</td>
+                <td>{{ r.fecha_hora }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+  <!-- footer scripts + modal -->
+  <div class="modal fade" id="modalNuevoPersonal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 rounded-4" style="background:#e9eef5;">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold">Generar Reporte</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body pt-0">
+          <form method="post" action="{% url 'generar_reporte' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary btn-lg px-4 rounded-4">
+                  <i class="bi bi-save me-2"></i>Generar
+              </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function(){
+      function getCookie(name) {
+        var cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+          var cookies = document.cookie.split(';');
+          for (var i = 0; i < cookies.length; i++) {
+            var cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+              cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+              break;
+            }
+          }
+        }
+        return cookieValue;
+      }
+
+      var btn = document.getElementById('btnExportPdf');
+      if (!btn) return;
+      btn.addEventListener('click', function(){
+        // Clone the existing form inputs and submit to PDF endpoint in new tab
+        var form = document.querySelector('form[action="{% url "generar_reporte" %}"]');
+        if (!form) return alert('Formulario no encontrado');
+
+        var fd = new FormData(form);
+        // build a temporary form
+        var temp = document.createElement('form');
+        temp.method = 'post';
+        temp.action = "{% url 'generar_reporte_pdf' %}";
+        temp.target = '_blank';
+        // CSRF
+        var csrf = getCookie('csrftoken');
+        if (csrf){
+          var inp = document.createElement('input'); inp.type='hidden'; inp.name='csrfmiddlewaretoken'; inp.value=csrf; temp.appendChild(inp);
+        }
+        // append other fields
+        fd.forEach(function(value, key){
+          var i = document.createElement('input'); i.type='hidden'; i.name=key; i.value=value; temp.appendChild(i);
+        });
+        document.body.appendChild(temp);
+        temp.submit();
+        setTimeout(function(){ document.body.removeChild(temp); }, 1000);
+      });
+    })();
+  </script>
+
+  <script>
+  (function(){
+    var key = 'admMenuOpen';
+    var collapse = document.getElementById('admMenu');
+    if(!collapse) return;
+    try{
+      var val = localStorage.getItem(key);
+      if(val === 'true') collapse.classList.add('show');
+      if(val === 'false') collapse.classList.remove('show');
+      collapse.addEventListener('shown.bs.collapse', function(){ localStorage.setItem(key,'true'); });
+      collapse.addEventListener('hidden.bs.collapse', function(){ localStorage.setItem(key,'false'); });
+    }catch(e){}
+  })();
+  </script>
+</body>
+
+</html>

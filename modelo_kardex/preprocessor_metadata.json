@@ -1,0 +1,50 @@
+{
+  "cat_features": [
+    "marca",
+    "categoria"
+  ],
+  "ohe_categories": [
+    [
+      "BOSCH",
+      "GATES",
+      "GENERICA",
+      "Hyundai",
+      "TOYOTA",
+      "TRW",
+      "Valeo"
+    ],
+    [
+      "Frenos",
+      "MOTOR",
+      "Parachoques",
+      "Sensores",
+      "Transmision",
+      "iluminacion"
+    ]
+  ],
+  "num_features": [
+    "precio"
+  ],
+  "scaler_mean": [
+    36049.769230769234
+  ],
+  "scaler_scale": [
+    42991.08703092528
+  ],
+  "feature_order": [
+    "marca__BOSCH",
+    "marca__GATES",
+    "marca__GENERICA",
+    "marca__Hyundai",
+    "marca__TOYOTA",
+    "marca__TRW",
+    "marca__Valeo",
+    "categoria__Frenos",
+    "categoria__MOTOR",
+    "categoria__Parachoques",
+    "categoria__Sensores",
+    "categoria__Transmision",
+    "categoria__iluminacion",
+    "precio"
+  ]
+}
