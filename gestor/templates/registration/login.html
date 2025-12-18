@@ -129,11 +129,14 @@
               <img src="{% static 'imagenes/logo.png' %}" alt="No encontrada" style="width: 100%; max-width: 100px;" />
         </div>
         <h1 class="h3 mb-3 fw-normal text-center">Iniciar sesión</h1>
-        {% if form.errors %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">las credenciales no coinciden, intentelo otra vez.</div>
+        {% elif form.errors %}
           <div class="alert alert-danger">
-            {{ form.non_field_errors }}
             {% for field in form %}
-              {{ field.errors }}
+              {% for err in field.errors %}
+                {{ err }}<br/>
+              {% endfor %}
             {% endfor %}
           </div>
         {% endif %}

@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+venv/
+.env
+env/
+
+# Django
+*.log
+*.pot
+*.pyc
+local_settings.py
+db.sqlite3
+media/
+/staticfiles/
+
+# IDEs
+.vscode/
+.idea/
+
+# Modelos y datos grandes
+modelo_kardex/
+
+# Node
+node_modules/
+
+# Others
+*.swp
+.DS_Store
